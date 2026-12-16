@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use InkGrow, please cite this software and the accompanying paper draft."
+title: "InkGrow: Ink-aware automatic bolding for Ming/Song typefaces"
+type: software
+authors:
+  - name: "InkGrow contributors"
+version: 0.1.0
+date-released: "2026-12-13"
+license: MIT
+repository-code: "https://github.com/your-org/inkgrow"
+url: "https://github.com/your-org/inkgrow"
+keywords:
+  - fonts
+  - type design
+  - CJK
+  - Ming
+  - Song
+  - auto-bolding
+abstract: >-
+  InkGrow grows a static Ming/Song Regular weight into a heavier weight by
+  moving the outline outward according to local ink width.  It preserves
+  counters, advances and layout, and uses geometric controls for frames,
+  parallel stems, left-falling tails and serif tips.

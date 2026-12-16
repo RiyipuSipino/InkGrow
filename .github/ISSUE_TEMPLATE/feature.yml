@@ -1,0 +1,20 @@
+name: Feature / parameter request
+description: Propose a new geometric control or preset
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Glyph problem
+      description: Which characters, and what should be different?
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: Proposed geometric rule
+      description: Must not be a glyph-name list; explain the geometric signal.
+  - type: textarea
+    id: proof
+    attributes:
+      label: Before/after or references

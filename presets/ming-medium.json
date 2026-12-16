@@ -1,0 +1,27 @@
+{
+  "name": "medium",
+  "style": "Medium",
+  "weight": 500,
+  "rename": true,
+  "params": {
+    "k": 65.0,
+    "strength": 0.55,
+    "max_offset": 50.0,
+    "gray_protect": 0.45,
+    "gray_lo": 0.58,
+    "gray_hi": 0.85,
+    "gray_sample_em": 0.004,
+    "clearance_ratio": 0.3,
+    "continuity": 0.55,
+    "serif_tip_em": 0.01,
+    "serif_tip_ratio": 0.5,
+    "simple_no_gray": false,
+    "gray_hband_mask": false,
+    "middle_stem_policy": false,
+    "ma_gray_boost": 0.0,
+    "density_protect": 0.0,
+    "frame_extra": 0.0,
+    "bbox_extra": 0.0,
+    "inner_extra": 0.0
+  }
+}

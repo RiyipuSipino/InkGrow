@@ -1,0 +1,36 @@
+name: Bug report
+description: A glyph, counter, frame or taper is wrong
+labels: ["bug"]
+body:
+  - type: input
+    id: font
+    attributes:
+      label: Input font and license
+      placeholder: "MyMing-Regular.ttf, OFL 1.1, upem 1000"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command / parameters
+      placeholder: "inkgrow build ... --preset heavy --set outer_ratio=0.12"
+    validations:
+      required: true
+  - type: input
+    id: chars
+    attributes:
+      label: Characters
+      placeholder: "丸 規 本 末 來"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof image
+      description: Please attach a PNG; do not upload the commercial font.

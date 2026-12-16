@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inkgrow"
+version = "0.1.0"
+description = "Ink-aware automatic bolding for static Ming/Song typefaces"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "InkGrow contributors"}]
+keywords = ["font", "type-design", "CJK", "Ming", "Song", "auto-bolding"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Multimedia :: Graphics :: Fonts",
+]
+dependencies = [
+  "fonttools>=4.50",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pathops>=0.3",
+  "Pillow>=10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+inkgrow = "inkgrow.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-org/inkgrow"
+Issues = "https://github.com/your-org/inkgrow/issues"
+
+[tool.setuptools]
+packages = ["inkgrow"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

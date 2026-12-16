@@ -1,0 +1,18 @@
+InkGrow — licensing and distribution notes
+==========================================
+
+1. The Python source code in this repository is released under the MIT
+   License (see LICENSE).
+
+2. The documentation and the paper draft are released under
+   Creative Commons Attribution 4.0 International (CC BY 4.0), unless a file
+   says otherwise.
+
+3. No font is bundled with this repository.  Generated fonts are derivative
+   works of the input font.  Their distribution is governed by the input
+   font's license (for example, the SIL Open Font License 1.1), not by the
+   MIT license of this code.  If you build a font from an OFL font, keep the
+   OFL notices and respect any Reserved Font Name.
+
+4. The name "InkGrow" and the names of the authors may not be used to imply
+   endorsement of a derived font.
