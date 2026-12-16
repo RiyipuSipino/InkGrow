@@ -27,7 +27,7 @@ cd inkgrow
 python -m pip install -e ".[dev]"
 ```
 
-Dependencies: `fonttools`, `numpy`, `scipy`, `pathops`, `Pillow`.
+Dependencies: `fonttools`, `numpy`, `scipy`, `skia-pathops` (imported as `pathops`), `Pillow`.
 
 ## 2. Quick start
 
