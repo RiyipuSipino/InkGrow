@@ -22,7 +22,7 @@ collapsing at heavy weights.
 ## 1. Install
 
 ```bash
-git clone https://github.com/your-org/inkgrow.git
+git clone https://github.com/RiyipuSipino/InkGrow.git
 cd inkgrow
 python -m pip install -e ".[dev]"
 ```
@@ -221,10 +221,10 @@ If you use InkGrow in academic work, cite the software and the paper draft:
 
 ```bibtex
 @software{inkgrow2026,
-  title  = {InkGrow: Ink-aware automatic bolding for Ming/Song typefaces},
+  title  = {InkGrow: Ink-aware automatic bolding for Ming/Song and Hei/Sans typefaces},
   author = {InkGrow contributors},
   year   = {2026},
-  url    = {https://github.com/your-org/inkgrow},
+  url    = {https://github.com/RiyipuSipino/InkGrow},
   note   = {Version 0.1.0}
 }
 ```
