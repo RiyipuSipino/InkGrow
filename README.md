@@ -1,6 +1,6 @@
 # InkGrow
 
-**Ink-aware automatic bolding for static Ming/Song typefaces.**
+**Ink-aware automatic bolding for static Ming/Song and Hei/Sans typefaces.**
 
 InkGrow grows an existing Regular weight into a heavier weight by moving the
 outline outward according to how much ink is already there.  Thick stems grow,
