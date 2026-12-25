@@ -29,13 +29,13 @@ git init
 git add .
 git commit -m "Initial InkGrow release"
 git branch -M main
-git remote add origin https://github.com/your-org/inkgrow.git
+git remote add origin https://github.com/RiyipuSipino/InkGrow.git
 git push -u origin main
 ```
 
 在 GitHub repo 設定：
 
-- **Description**：`Ink-aware automatic bolding for static Ming/Song typefaces`
+- **Description**：`Ink-aware automatic bolding for static Ming/Song and Hei/Sans typefaces`
 - **Topics**：`font`, `typography`, `cjk`, `ming`, `song`, `auto-bolding`, `fonttools`
 - **Website**：若有用 GitHub Pages，放文件站
 - **Discussions**：開啟，讓設計師回報字形問題

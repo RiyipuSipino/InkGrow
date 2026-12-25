@@ -13,6 +13,9 @@ scales `k`, `max_offset`, `outer_min`, `outer_max`, `diag_extra` and
 | `max_offset` | 50 | 10–100 | Hard cap of outward movement per side. |
 | `clearance_ratio` | 0.30 | 0.1–0.5 | Stop before the remaining gap falls below this fraction. |
 | `continuity` | 0.55 | 0–1 | Blend split side segments toward the chain median. |
+| `vertical_align` | true | on/off | Align a vertical stem's upper/lower segments at shared junctions; fixes 宋-like stem steps and narrow 撇 roots. |
+| `vertical_uniform` | true (Ming) | on/off | Use one median offset along a slightly slanted near-vertical side (e.g. 鳥's 横折鉤). |
+| `root_preserve` | true (Ming) | on/off | Conservative 撇-only root thickener: requires a long horizontal neighbour, a pointed 撇 tip (excludes 撇折), and a vertical-root pair; then moves only the horizontal-side root x outward. 捺 is untouched. |
 
 **Tuning.**  Start with `k` and `strength`.  Increase `k` if hairlines start
 to swell; decrease it if very thin strokes should also gain weight.
@@ -46,6 +49,7 @@ junction is not being corrected.
 | `na_extra` | 0 | Right-falling (捺) adjustment; 0 leaves it untouched. |
 | `serif_tip_em` | 0.01 | Minimum serif-tip size to restore. |
 | `serif_tip_ratio` | 0.5 | Fraction of the right serif tip to restore; 1.0 for Bold. |
+| `turn_tip_em` | 0.012 | Right apex shift for short 橫折撇 triangle tips; 0 disables. |
 
 **Direction policy.**  The left-falling adjustment is applied only to the
 **tip end** of an edge; the root is unchanged.  This avoids thinning the

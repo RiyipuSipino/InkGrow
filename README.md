@@ -8,6 +8,12 @@ thin hairlines do not, counters are protected, and a set of structural controls
 keeps frames, junctions, left-falling (撇) and right-falling (捺) strokes from
 collapsing at heavy weights.
 
+Two modes are included:
+
+- **Ming/Song**: width-gated growth plus frame, 撇/捺 and serif controls.
+- **Hei/Sans**: uniform mechanical offset with independent vertical/horizontal
+  grey brakes; optional `preclean`/`postclean` contour union control.
+
 - Python 3.10+
 - Input: static TrueType (`.ttf`, quadratic `glyf`), any `unitsPerEm`
 - Output: a new `.ttf`; advances, cmap and layout are carried over

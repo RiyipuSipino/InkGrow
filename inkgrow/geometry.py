@@ -361,6 +361,286 @@ def new_control(edge: Edge, a_new, b_new, d_a, d_b):
     return p
 
 
+def align_vertical_stems(source, output, params, em=2048.0):
+    """Straighten a vertical stem whose segments meet at different offsets.
+
+    A vertical side is split by horizontals.  At each corner the two offset
+    lines are intersected; when the neighbouring edge is a diagonal (a 撇/捺
+    root) or a short connector, that intersection can pull the corner inward
+    relative to the straight body of the stem.  The result is a stem that
+    narrows at the root and is visibly uneven between its upper and lower
+    segments.
+
+    Group the source-vertical edges by their source x and outward sign, chain
+    the y ranges, and align every endpoint to the median output x of the
+    chain.  Tapered diagonals are untouched; only the shared vertical
+    endpoints move.
+    """
+    if not getattr(params, "vertical_align", False):
+        return
+    gap = params.continuity_gap_em * em
+    items = []
+    for ci, (sc, oc) in enumerate(zip(source, output)):
+        for ei, (se, oe) in enumerate(zip(sc.edges, oc.edges)):
+            if se.ctrl is not None or oe.ctrl is not None:
+                continue
+            t = se.tangent(0.5)
+            if abs(t[0]) > 0.08 or abs(t[1]) < 0.9:
+                continue
+            if se.length() < 0.10 * em:
+                continue
+            n = sc.outward(t)
+            sign = 1 if n[0] > 0.0 else -1
+            x = 0.5 * (se.start.pos[0] + se.end.pos[0])
+            y0, y1 = sorted((se.start.pos[1], se.end.pos[1]))
+            items.append((ci, round(float(x)), sign, y0, y1, oe, se))
+    groups = {}
+    for it in items:
+        groups.setdefault((it[0], it[1], it[2]), []).append(it)
+    for arr in groups.values():
+        arr.sort(key=lambda z: z[3])
+        chains = [[arr[0]]]
+        for it in arr[1:]:
+            if it[3] - chains[-1][-1][4] <= gap:
+                chains[-1].append(it)
+            else:
+                chains.append([it])
+        for ch in chains:
+            # A single edge is not a split stem.  Only align stems that have
+            # at least two substantial segments cut apart inside one contour,
+            # and where a facing endpoint really joins a diagonal root.
+            if len(ch) < 2:
+                continue
+            root_split = False
+            for it in ch:
+                se = it[6]
+                for node in (se.start, se.end):
+                    other = (node.incoming if node.outgoing is se
+                             else node.outgoing)
+                    if other is None:
+                        continue
+                    ot = (other.tangent_start() if other.start is node
+                          else other.tangent_end())
+                    if abs(ot[0]) >= 0.3 and abs(ot[1]) >= 0.3:
+                        root_split = True
+                        break
+                if root_split:
+                    break
+            if not root_split:
+                continue
+            xs = []
+            for it in ch:
+                xs.extend((it[5].start.pos[0], it[5].end.pos[0]))
+            if not xs or max(xs) - min(xs) < 4.0:
+                continue
+            target = float(np.median(xs))
+            for it in ch:
+                oe = it[5]
+                oe.start.pos[0] = target
+                oe.end.pos[0] = target
+
+
+def shift_turn_tips(contours, params, em=2048.0):
+    """Move the right apex of a short 橫折撇 triangle slightly right.
+
+    Only an output corner whose two incident edges are short and have
+    near-vertical tangents at the apex is treated.  This is the small triangular
+    serif at the turn; moving its apex right restores the tip without touching
+    the horizontal or the 撇 body.
+    """
+    if getattr(params, "turn_tip_em", 0.0) <= 0.0:
+        return
+    for c in contours:
+        for n in c.nodes:
+            if n.incoming is None or n.outgoing is None:
+                continue
+            inc, out = n.incoming, n.outgoing
+            t1 = inc.tangent_end()
+            t2 = out.tangent_start()
+            if abs(t1[0]) > 0.2 or abs(t2[0]) > 0.2:
+                continue
+            p1 = inc.start.pos
+            p2 = out.end.pos
+            if p1[0] >= n.pos[0] or p2[0] >= n.pos[0]:
+                continue
+            if inc.length() > 0.25 * em or out.length() > 0.25 * em:
+                continue
+            n.pos[0] = n.pos[0] + params.turn_tip_em * em
+
+
+def uniform_vertical_offsets(contours, params, em=2048.0):
+    """Use one offset along a long near-vertical edge.
+
+    Local ink/clearance probes can make a single vertical side grow more at
+    one end than the other.  Take the median sample offset and apply it to the
+    whole edge.  The source shape's intended width is preserved; only the
+    probe-induced top/bottom step is removed.
+    """
+    if not getattr(params, "vertical_uniform", False):
+        return
+    for c in contours:
+        for e in c.edges:
+            if not e.samples:
+                continue
+            t = e.tangent(0.5)
+            if abs(t[0]) > 0.20 or abs(t[1]) < 0.8:
+                continue
+            # Only slightly slanted near-vertical sides (e.g. the right side
+            # of 鳥's 横折鉤); pure verticals keep their own local growth.
+            if abs(t[0]) <= 0.02:
+                continue
+            if e.length() < 0.15 * em:
+                continue
+            vals = [s.off for s in e.samples]
+            if not vals:
+                continue
+            target = float(np.median(vals))
+            for s in e.samples:
+                s.off = target
+            e.off0 = e.off1 = target
+
+
+def preserve_thick_roots(source, output, params, em=2048.0):
+    """Protect a major diagonal root from being shaved by a junction.
+
+    A root is classified as a thick 撇 only when several conservative
+    conditions all hold:
+
+    * the edge at the node is a major diagonal (20-70 degrees);
+    * the root is its upper endpoint;
+    * the adjacent edge is a sufficiently long horizontal stroke;
+    * the angle between the two incident slopes is 20-80 degrees;
+    * the local root ink is at least ``pie_root_min_ink * k``;
+    * the lower end is a pointed 撇 tip, not a 撇折 fold;
+    * the opposite side of the same 撇 has a vertical-root pair.
+
+    Only 撇 roots are considered.  When the conservative root criteria hold,
+    the output root node is moved outward horizontally by ``pie_root_boost_em``.
+    The y coordinate is kept because the shared node also belongs to a
+    horizontal stroke.  This makes the 撇 root thicker without tilting that
+    horizontal; 捺, tips, short connectors and thin diagonals are untouched.
+    """
+    if not getattr(params, "root_preserve", False):
+        return
+    k = params.k
+    if k <= 0.0:
+        return
+    for sc, oc in zip(source, output):
+        def candidate(sn, only_horizontal):
+            inc, out = sn.incoming, sn.outgoing
+            if inc is None or out is None:
+                return None
+            cands = []
+            for e in (inc, out):
+                if e.start is sn:
+                    t = e.tangent_start()
+                    other_end = e.end
+                    other = out if e is inc else inc
+                elif e.end is sn:
+                    t = e.tangent_end()
+                    other_end = e.start
+                    other = out if e is inc else inc
+                else:
+                    continue
+                if abs(t[0]) < 0.3 or abs(t[1]) < 0.3:
+                    continue
+                if sn.pos[1] <= other_end.pos[1]:
+                    continue
+                cands.append((e, t, other, other_end))
+            if len(cands) != 1:
+                return None
+            e, t, other, other_end = cands[0]
+            if other is None:
+                return None
+            ot = (other.tangent_start() if other.start is sn
+                  else other.tangent_end())
+            horizontal = abs(ot[1]) < 0.2 and abs(ot[0]) > 0.7
+            if only_horizontal and not horizontal:
+                return None
+            if not horizontal:
+                return None
+            if other_end.pos[0] >= sn.pos[0]:
+                return None
+            if other.length() < params.pie_root_other_len_em * em:
+                return None
+            if e.length() < params.pie_root_min_len_em * em:
+                return None
+            ang = float(np.degrees(np.arccos(
+                np.clip(abs(float(np.dot(t, ot))), 0.0, 1.0))))
+            if not (params.pie_root_min_angle_deg <= ang
+                    <= params.pie_root_max_angle_deg):
+                return None
+            diag_ang = float(np.degrees(np.arctan2(abs(t[1]), abs(t[0]))))
+            if not (params.pie_root_diag_min_deg <= diag_ang
+                    <= params.pie_root_diag_max_deg):
+                return None
+            if not e.samples:
+                return None
+            # The lower end must be a pointed 撇 tip.  If it joins a
+            # horizontal fold (撇折), this is not a standalone 撇 root.
+            tip = other_end
+            tip_other = (tip.incoming if tip.outgoing is e
+                         else tip.outgoing)
+            if tip_other is None:
+                return None
+            tt = (tip_other.tangent_start() if tip_other.start is tip
+                  else tip_other.tangent_end())
+            if abs(tt[0]) < 0.3 or abs(tt[1]) < 0.3:
+                return None
+            s = e.samples[0] if e.start is sn else e.samples[-1]
+            if s.ink < params.pie_root_min_ink * k:
+                return None
+            return e, t, other, other_end, s, ang, diag_ang, tip, tt
+
+        def has_vertical_pair(sn, e, t):
+            """True when the opposite side of this 撇 has a vertical root."""
+            for node in sc.nodes:
+                for e2 in (node.incoming, node.outgoing):
+                    if e2 is None or e2 is e:
+                        continue
+                    t2 = (e2.tangent_start() if e2.start is node
+                          else e2.tangent_end())
+                    if abs(t2[0]) < 0.3 or abs(t2[1]) < 0.3:
+                        continue
+                    other2 = (node.outgoing if e2 is node.incoming
+                              else node.incoming)
+                    if other2 is None:
+                        continue
+                    tip2 = (e2.end if e2.start is node else e2.start)
+                    if node.pos[1] <= tip2.pos[1]:
+                        continue
+                    if float(np.dot(t, t2)) >= -0.5:
+                        continue
+                    if np.hypot(*(node.pos - sn.pos)) > params.pie_root_pair_em * em:
+                        continue
+                    ot2 = (other2.tangent_start() if other2.start is node
+                           else other2.tangent_end())
+                    if abs(ot2[0]) < 0.2 and abs(ot2[1]) > 0.7:
+                        if other2.length() >= 0.10 * em:
+                            return True
+            return False
+
+        # Only act in a contour that has a qualifying long-horizontal root
+        # paired with the vertical side of the same 撇.
+        if not any((lambda r: r is not None and has_vertical_pair(sn, r[0], r[1]))(
+                candidate(sn, True)) for sn in sc.nodes):
+            continue
+        for sn, on in zip(sc.nodes, oc.nodes):
+            res = candidate(sn, False)
+            if res is None:
+                continue
+            e, t, other, other_end, s, ang, diag_ang, tip, tt = res
+            if not has_vertical_pair(sn, e, t):
+                continue
+            # Push the root outward.  Both root corners of the 撇 move away
+            # from the stroke interior, making the root thicker.
+            n = sc.outward(t)
+            # Move only the horizontal component: the shared root node also
+            # belongs to the horizontal stroke, and changing its y would tilt
+            # that horizontal.  x-only keeps the horizontal level.
+            on.pos[0] = on.pos[0] + n[0] * (params.pie_root_boost_em * em)
+
+
 def offset_contours(contours, limit=80.0):
     """Return new contours (nodes + controls) offset by the node offsets."""
     result = []

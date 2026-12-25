@@ -19,6 +19,10 @@ def _is_vertical(t):
     return abs(t[0]) < 0.2 and abs(t[1]) > 0.8
 
 
+def _is_horizontal(t):
+    return abs(t[1]) < 0.2 and abs(t[0]) > 0.8
+
+
 def _is_sloped(t):
     return abs(t[0]) >= 0.3 and abs(t[1]) >= 0.2
 
@@ -74,17 +78,24 @@ def find_serif_tips(contours, raster, params, em=2048.0):
             a, b = n.incoming, n.outgoing
             ta, tb = a.tangent_end(), b.tangent_start()
             va, vb = _is_vertical(ta), _is_vertical(tb)
+            ha, hb = _is_horizontal(ta), _is_horizontal(tb)
             sa, sb = _is_sloped(ta), _is_sloped(tb)
-            if not ((va and sb) or (sa and vb)):
+            if (va and sb) or (sa and vb):
+                vertical, serif = (a, b) if (va and sb) else (b, a)
+                stem_vertical = True
+            elif (ha and sb) or (sa and hb):
+                vertical, serif = (a, b) if (ha and sb) else (b, a)
+                stem_vertical = False
+            else:
                 continue
-            vertical, serif = (a, b) if (va and sb) else (b, a)
             if min(max(vertical.off0, vertical.off1),
                    max(serif.off0, serif.off1)) < params.serif_tip_min_off:
                 continue
             vt = vertical.tangent_end() if vertical.end is n else vertical.tangent_start()
-            nrm = c.outward(vt)
-            if nrm[0] < params.serif_tip_normal_x:
-                continue
+            if stem_vertical:
+                nrm = c.outward(vt)
+                if nrm[0] < params.serif_tip_normal_x:
+                    continue
             if _sector(raster, n.pos) <= 180.0:
                 continue
             tips.append((ci, ni, vertical is n.outgoing,
@@ -105,7 +116,8 @@ def apply_serif_tips(new_contours, tips, params, em=2048.0):
         serif = n.incoming if outgoing else n.outgoing
         if vert is None or serif is None or vert.ctrl is not None:
             continue
-        if not _is_vertical(vert.tangent_start()):
+        if not (_is_vertical(vert.tangent_start())
+                or _is_horizontal(vert.tangent_start())):
             continue
         nodes, edges = _tip_group(c, n, serif)
         L = vert.length()

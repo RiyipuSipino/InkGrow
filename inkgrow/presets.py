@@ -12,6 +12,9 @@ BASE = {
     "gray_sample_em": 0.004,
     "clearance_ratio": 0.30,
     "continuity": 0.55,
+    "vertical_align": True,
+    "vertical_uniform": True,
+    "root_preserve": True,
     "serif_tip_em": 0.01,
     "serif_tip_ratio": 0.5,
     "simple_no_gray": False,
@@ -57,6 +60,9 @@ HEI = {
     **HEAVY,
     "hei_mode": True,
     "preclean": True,
+    "vertical_align": False,
+    "vertical_uniform": False,
+    "root_preserve": False,
     # Uniform mechanical offset; no width-proportional growth.  The Ming
     # grey/clearance experience is borrowed, but not its width law.
     "hei_uniform_em": 0.015,
@@ -87,6 +93,7 @@ HEI = {
     "diag_extra": 0.0,
     "na_extra": 0.0,
     "serif_tip_em": 0.0,
+    "turn_tip_em": 0.0,
 }
 
 MING_MEDIUM = {"params": BASE, "weight": 500, "style": "Medium",

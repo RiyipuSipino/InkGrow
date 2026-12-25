@@ -1,6 +1,6 @@
 # InkGrow 中文說明
 
-**針對靜態明體/宋體的墨量感知自動加粗。**
+**針對靜態明體/宋體與黑體/無襯線字型的墨量感知自動加粗。**
 
 InkGrow 不是重畫字形，而是把既有 Regular 輪廓往外推：粗筆多推、細筆不動、字懷不關、轉角不過黑，並且對外框、並排粗豎、撇尾、捺、橫折尖角做幾何控制。沒有字表、沒有機器學習、同一輸入與參數永遠得到同一結果。
 
@@ -31,7 +31,7 @@ inkgrow inspect Input-Regular.ttf --chars 永東國 --preset semibold
 | `medium` | 0.55 | **500** | Medium，接近原始 BoldAuto |
 | `semibold` | 1.10 | **600** | SemiBold（明體） |
 | `bold` | 1.50 | **700** | Bold，尖角補滿（明體） |
-| `hei` | 0.03 em | 900 | 黑體：固定量雙向機械加粗 + 縱/橫獨立灰檢 |
+| `hei` | 0.015 em | 900 | 黑體：固定量雙向機械加粗 + 縱/橫獨立灰檢 |
 
 舊的 `base` / `heavy` / `extreme` 只作為別名，分別指向 `medium` / `semibold` / `bold`，不是舊專案的 Heavy/Extreme。
 

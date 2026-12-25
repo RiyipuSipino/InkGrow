@@ -13,6 +13,8 @@
     "gray_sample_em": 0.0,
     "clearance_ratio": 0.3,
     "continuity": 0.55,
+    "vertical_align": true,
+    "root_preserve": true,
     "serif_tip_em": 0.01,
     "serif_tip_ratio": 1.0,
     "simple_no_gray": false,

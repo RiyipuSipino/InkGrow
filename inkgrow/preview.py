@@ -140,12 +140,13 @@ def _label(img, text, xy, size=18, fill=(40, 40, 40)):
 
 def contact_sheet(font_a, font_b, chars, out_path, ppem=200, cols=8,
                   label_prefix=""):
+    """Render the *bold* (second) font; font_a supplies the shared box."""
     cells = []
     for ch in chars:
         a, b, box = compare_glyph(font_a, font_b, ch, ppem=ppem, ss=3)
         h, w = a.shape
         cell = Image.new("RGB", (w, h + 26), (255, 255, 255))
-        cell.paste(_to_img(a).convert("RGB"), (0, 0))
+        cell.paste(_to_img(b).convert("RGB"), (0, 0))
         d = ImageDraw.Draw(cell)
         d.rectangle([0, 0, w - 1, h - 1], outline=(210, 210, 210))
         _label(cell, ch, (6, h + 2), size=18)

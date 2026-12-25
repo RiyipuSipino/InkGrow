@@ -126,6 +126,19 @@ class BoldParams:
     inner_extra: float = 0.0
     diag_extra: float = 0.0
     diag_len_ref_em: float = 0.55
+    # Conservative thick-root classifier: only major diagonal roots whose
+    # thickness, two incident slopes and shave amount all qualify.
+    root_preserve: bool = False
+    # 撇 roots are thickened by pushing the root node outward; 捺 is untouched.
+    pie_root_boost_em: float = 0.040
+    pie_root_min_ink: float = 0.85
+    pie_root_min_angle_deg: float = 30.0
+    pie_root_max_angle_deg: float = 80.0
+    pie_root_diag_min_deg: float = 20.0
+    pie_root_diag_max_deg: float = 70.0
+    pie_root_min_len_em: float = 0.20
+    pie_root_other_len_em: float = 0.15
+    pie_root_pair_em: float = 0.12
     na_extra: float = 0.0
     diag_tip_taper: bool = False
     diag_tip_min_len_em: float = 0.25
@@ -142,6 +155,8 @@ class BoldParams:
     smooth_em: float = 0.018
     # at a corner, ignore samples this close to the cut when extrapolating
     end_margin_em: float = 0.04
+    # align the upper/lower segments of a vertical stem after offsetting
+    vertical_align: bool = False
     # continuity of collinear vertical/horizontal sides that were cut apart
     # by crossing strokes: blend each segment's offset toward the chain's
     # robust target.  0 disables the pass.
@@ -152,6 +167,8 @@ class BoldParams:
     # Heavy-only: move the right tip of a 橫折 serif to the right so the
     # triangle is not swallowed by the right vertical.  Length/amount in em.
     serif_tip_em: float = 0.01
+    turn_tip_em: float = 0.012
+    vertical_uniform: bool = False
     serif_tip_min_off: float = 5.0
     serif_tip_normal_x: float = 0.4
     # the tip also follows the vertical's growth, so ExtremeHeavy keeps the
@@ -364,6 +381,8 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
             _taper_latin_terminals(contours, params, em)
         if (params.outer_extra > 0.0 or params.outer_ratio > 0.0) and not is_latin:
             apply_outer_extra(samples, params)
+        if params.vertical_uniform and not is_latin:
+            geometry.uniform_vertical_offsets(contours, local, em=em)
         if local.diag_extra != 0.0 and not is_latin:
             for c in contours:
                 for e in c.edges:
@@ -374,6 +393,39 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
                         continue
                     ink = float(np.mean([s.ink for s in e.samples]))
                     if ink <= params.k * 0.8:
+                        continue
+                    # A 撇折's lower end joins a horizontal/vertical fold;
+                    # it is not a free 撇 tip and must not get diag_extra.
+                    def _fold_tip(edge):
+                        tip = (edge.end if edge.end.pos[1] < edge.start.pos[1]
+                               else edge.start)
+                        other = (tip.incoming if tip.outgoing is edge
+                                 else tip.outgoing)
+                        if other is None:
+                            return False
+                        tt = (other.tangent_start() if other.start is tip
+                              else other.tangent_end())
+                        return abs(tt[0]) < 0.2 or abs(tt[1]) < 0.2
+
+                    if _fold_tip(e):
+                        continue
+                    # The opposite side of the same stroke can be the side
+                    # that carries the fold; skip it as well.
+                    mid = e.start.pos + 0.5 * (e.end.pos - e.start.pos)
+                    opp_fold = False
+                    for e2 in c.edges:
+                        if e2 is e or not e2.samples:
+                            continue
+                        t2 = e2.tangent(0.5)
+                        if float(np.dot(t, t2)) > -0.5:
+                            continue
+                        mid2 = e2.start.pos + 0.5 * (e2.end.pos - e2.start.pos)
+                        if np.hypot(*(mid - mid2)) > 0.18 * em:
+                            continue
+                        if _fold_tip(e2):
+                            opp_fold = True
+                            break
+                    if opp_fold:
                         continue
                     dx, dy = t
                     if dy > 0:
@@ -467,6 +519,14 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
                 e.off1 = e.base_off1 * scale
             new_contours = geometry.offset_contours(
                 contours, limit=max(params.max_offset_em * em, 1.0))
+            if params.vertical_align and not is_latin:
+                geometry.align_vertical_stems(contours, new_contours,
+                                              params, em=em)
+            if params.root_preserve and not is_latin:
+                geometry.preserve_thick_roots(contours, new_contours,
+                                              params, em=em)
+            if params.turn_tip_em > 0.0 and not is_latin:
+                geometry.shift_turn_tips(new_contours, params, em=em)
             if tips:
                 apply_serif_tips(new_contours, tips, params, em=em)
             if params.fold_tip_shift_em > 0.0 and not is_latin:
