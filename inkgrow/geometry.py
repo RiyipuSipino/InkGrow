@@ -500,6 +500,130 @@ def uniform_vertical_offsets(contours, params, em=2048.0):
             e.off0 = e.off1 = target
 
 
+def redistribute_stroke_centers(contours, params, em=2048.0):
+    """Redistribute each stroke's growth toward its inner side.
+
+    The total offset of a stroke pair is kept constant: the outer side gets
+    less and the inner side gets more.  The bias is linear in the distance of
+    the stroke center from the glyph center, so central strokes stay 50/50 and
+    outermost strokes receive the full ``center_shift_ratio``.
+    """
+    ratio = getattr(params, "center_shift_ratio", 0.0)
+    if ratio <= 0.0:
+        return
+    pts = [n.pos for c in contours for n in c.nodes]
+    if not pts:
+        return
+    xmin = min(p[0] for p in pts)
+    xmax = max(p[0] for p in pts)
+    ymin = min(p[1] for p in pts)
+    ymax = max(p[1] for p in pts)
+    lo = (xmin, ymin)
+    hi = (xmax, ymax)
+    half = ((xmax - xmin) * 0.5, (ymax - ymin) * 0.5)
+    for axis in (0, 1):
+        other = 1 - axis
+        candidates = []
+        for e in (edge for c in contours for edge in c.edges):
+            if not e.samples:
+                continue
+            n = e.samples[len(e.samples) // 2].normal
+            if abs(float(n[axis])) < 0.7:
+                continue
+            min_len = (0.05 if axis == 0 else 0.10) * em
+            if e.length() < min_len:
+                continue
+            a0 = float(e.start.pos[axis])
+            a1 = float(e.end.pos[axis])
+            b0 = float(e.start.pos[other])
+            b1 = float(e.end.pos[other])
+            candidates.append((e, 1.0 if n[axis] > 0 else -1.0,
+                               a0, a1, min(b0, b1), max(b0, b1),
+                               0.25 * (e.off0 + e.off1 + e.off0 + e.off1)))
+        candidates.sort(key=lambda item: item[0].length(), reverse=True)
+        used = set()
+        pairs = []
+        edge_delta = {}
+        for i, first in enumerate(candidates):
+            if id(first[0]) in used:
+                continue
+            e1, s1, a10, a11, b10, b11, _ = first
+            best = None
+            for j, second in enumerate(candidates):
+                if i == j:
+                    continue
+                e2, s2, a20, a21, b20, b21, _ = second
+                if id(e2) in used or s1 == s2:
+                    continue
+                overlap = min(b11, b21) - max(b10, b20)
+                if overlap <= 0.4 * min(abs(a11 - a10), abs(a21 - a20)):
+                    continue
+                dist = abs(0.5 * (a10 + a11) - 0.5 * (a20 + a21))
+                if dist > 0.35 * em:
+                    continue
+                score = (dist, -overlap)
+                if best is None or score < best[0]:
+                    best = (score, j, second)
+            if best is None:
+                continue
+            j = best[1]
+            e2, s2, a20, a21, b20, b21, _ = best[2]
+            used.add(id(e1))
+            used.add(id(e2))
+            m1 = 0.5 * (a10 + a11)
+            m2 = 0.5 * (a20 + a21)
+            if abs(m1 - m2) < 1e-6:
+                continue
+            if m1 < m2:
+                s1, s2 = -1.0, 1.0
+            else:
+                s1, s2 = 1.0, -1.0
+            c_mid = 0.5 * (m1 + m2)
+            g_mid = 0.5 * (lo[axis] + hi[axis])
+            if abs(c_mid - g_mid) < 1e-6:
+                continue
+            dir_in = 1.0 if c_mid < g_mid else -1.0
+            base = 0.25 * (e1.off0 + e1.off1 + e2.off0 + e2.off1)
+            pairs.append((e1, s1, e2, s2, c_mid, g_mid, dir_in, base))
+        # The outermost stroke pair gets the full ratio; the center gets 0.
+        # If the only pair is already near the center (e.g. 十), the bbox
+        # floor keeps it near 50/50 instead of normalizing it to "edge".
+        max_d = max((abs(p[4] - p[5]) for p in pairs), default=0.0)
+        ref = max(max_d, 0.25 * half[axis])
+        if ref <= 0.0:
+            continue
+        for e1, s1, e2, s2, c_mid, g_mid, dir_in, base in pairs:
+            bias = ratio * base * abs(c_mid - g_mid) / ref
+            if bias <= 0.0:
+                continue
+            edge_delta[id(e1)] = s1 * dir_in * bias
+            edge_delta[id(e2)] = s2 * dir_in * bias
+        # A vertical side split by horizontals (日/目/田) must get one
+        # consistent delta over all its segments; otherwise the stem steps.
+        groups = []
+        for cand in sorted(candidates, key=lambda c: (c[1], 0.5 * (c[2] + c[3]))):
+            e, side, a0, a1, b0, b1, _ = cand
+            pos = 0.5 * (a0 + a1)
+            if groups and groups[-1][0] == side and abs(
+                    pos - groups[-1][1]) <= 0.03 * em:
+                groups[-1][2].append(e)
+            else:
+                groups.append([side, pos, [e]])
+        for side, pos, edges in groups:
+            vals = [edge_delta[id(e)] for e in edges if id(e) in edge_delta]
+            if not vals:
+                continue
+            vals.sort()
+            target = vals[len(vals) // 2]
+            if abs(target) <= 1e-9:
+                continue
+            for e in edges:
+                e.off0 += target
+                e.off1 += target
+                for sample in e.samples:
+                    sample.off += target
+
+
 def preserve_thick_roots(source, output, params, em=2048.0):
     """Protect a major diagonal root from being shaved by a junction.
 
@@ -542,7 +666,7 @@ def preserve_thick_roots(source, output, params, em=2048.0):
                     other = out if e is inc else inc
                 else:
                     continue
-                if abs(t[0]) < 0.3 or abs(t[1]) < 0.3:
+                if abs(t[0]) < 0.2 or abs(t[1]) < 0.3:
                     continue
                 if sn.pos[1] <= other_end.pos[1]:
                     continue

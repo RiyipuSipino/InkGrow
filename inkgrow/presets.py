@@ -14,6 +14,7 @@ BASE = {
     "continuity": 0.55,
     "vertical_align": True,
     "vertical_uniform": True,
+    "center_shift_ratio": 0.4,
     "root_preserve": True,
     "serif_tip_em": 0.01,
     "serif_tip_ratio": 0.5,
@@ -62,6 +63,7 @@ HEI = {
     "preclean": True,
     "vertical_align": False,
     "vertical_uniform": False,
+    "center_shift_ratio": 0.4,
     "root_preserve": False,
     # Uniform mechanical offset; no width-proportional growth.  The Ming
     # grey/clearance experience is borrowed, but not its width law.

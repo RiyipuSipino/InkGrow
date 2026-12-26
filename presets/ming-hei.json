@@ -6,6 +6,7 @@
   "params": {
     "k": 0.0,
     "strength": 0.0,
+    "center_shift_ratio": 0.4,
     "max_offset": 250.0,
     "gray_protect": 0.6,
     "gray_lo": 0.52,

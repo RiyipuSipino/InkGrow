@@ -135,10 +135,10 @@ class BoldParams:
     pie_root_min_angle_deg: float = 30.0
     pie_root_max_angle_deg: float = 80.0
     pie_root_diag_min_deg: float = 20.0
-    pie_root_diag_max_deg: float = 70.0
+    pie_root_diag_max_deg: float = 80.0
     pie_root_min_len_em: float = 0.20
-    pie_root_other_len_em: float = 0.15
-    pie_root_pair_em: float = 0.12
+    pie_root_other_len_em: float = 0.14
+    pie_root_pair_em: float = 0.20
     na_extra: float = 0.0
     diag_tip_taper: bool = False
     diag_tip_min_len_em: float = 0.25
@@ -168,6 +168,7 @@ class BoldParams:
     # triangle is not swallowed by the right vertical.  Length/amount in em.
     serif_tip_em: float = 0.01
     turn_tip_em: float = 0.012
+    center_shift_ratio: float = 0.0
     vertical_uniform: bool = False
     serif_tip_min_off: float = 5.0
     serif_tip_normal_x: float = 0.4
@@ -499,6 +500,9 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
                         s.off = min(params.max_offset, s.off + d)
                     e.off0 = min(params.max_offset, e.off0 + d)
                     e.off1 = min(params.max_offset, e.off1 + d)
+
+        if params.center_shift_ratio > 0.0 and not is_latin:
+            geometry.redistribute_stroke_centers(contours, params, em=em)
 
         base_path = geometry.contours_to_path(contours)
         orig_clean = geometry.clean_path(base_path)

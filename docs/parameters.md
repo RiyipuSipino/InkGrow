@@ -50,6 +50,7 @@ junction is not being corrected.
 | `serif_tip_em` | 0.01 | Minimum serif-tip size to restore. |
 | `serif_tip_ratio` | 0.5 | Fraction of the right serif tip to restore; 1.0 for Bold. |
 | `turn_tip_em` | 0.012 | Right apex shift for short 橫折撇 triangle tips; 0 disables. |
+| `center_shift_ratio` | 0.4 | Redistribute each stroke pair's growth inward; outermost pair 30/70, center 50/50, total growth preserved. |
 
 **Direction policy.**  The left-falling adjustment is applied only to the
 **tip end** of an edge; the root is unchanged.  This avoids thinning the
