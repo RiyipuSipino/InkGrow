@@ -211,7 +211,7 @@ def compute_offsets(contours, params, em=2048.0):
                 w = s.ink
                 is_horizontal = (params.hei_mode
                                  and abs(float(s.normal[1])) > 0.7)
-                if params.hei_mode and params.hei_uniform_em > 0.0:
+                if params.hei_mode:
                     # Hei: standard FreeType FT_Outline_Embolden-style
                     # uniform normal displacement.  No width gate, no
                     # "thicker grows more"; grey is applied below.
@@ -283,7 +283,7 @@ def compute_offsets(contours, params, em=2048.0):
                     base = min(base, params.clearance_ratio * s.clearance)
                 fac = (params.inner_bold if c.hole else params.outer_bold)
                 base *= fac
-                s.raw_off = max(0.0, min(base, params.max_offset))
+                s.raw_off = min(base, params.max_offset)
             _smooth_edge_offsets(e, params, em)
             if e.samples:
                 e.off0 = e.samples[0].off
