@@ -459,9 +459,29 @@ def shift_turn_tips(contours, params, em=2048.0):
             t2 = out.tangent_start()
             if abs(t1[0]) > 0.2 or abs(t2[0]) > 0.2:
                 continue
-            p1 = inc.start.pos
-            p2 = out.end.pos
+            p1n = inc.start
+            p2n = out.end
+            p1 = p1n.pos
+            p2 = p2n.pos
             if p1[0] >= n.pos[0] or p2[0] >= n.pos[0]:
+                continue
+            # A 矢's middle 撇 root can present the same short vertical
+            # triangle as a 横折 tip.  In that case both neighbouring
+            # strokes beyond the triangle are horizontal; a real turn tip
+            # connects to a horizontal/vertical turn, not two horizontals.
+            o1 = p1n.incoming if p1n.outgoing is inc else p1n.outgoing
+            o2 = p2n.outgoing if p2n.incoming is out else p2n.incoming
+            h1 = False
+            h2 = False
+            if o1 is not None:
+                t1o = (o1.tangent_start() if o1.start is p1n
+                       else o1.tangent_end())
+                h1 = abs(t1o[1]) < 0.2 and abs(t1o[0]) > 0.7
+            if o2 is not None:
+                t2o = (o2.tangent_start() if o2.start is p2n
+                       else o2.tangent_end())
+                h2 = abs(t2o[1]) < 0.2 and abs(t2o[0]) > 0.7
+            if h1 and h2:
                 continue
             if inc.length() > 0.25 * em or out.length() > 0.25 * em:
                 continue

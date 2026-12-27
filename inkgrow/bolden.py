@@ -541,8 +541,17 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
                 path = geometry.contours_to_path(new_contours)
                 if path.bounds is None:
                     raise ValueError("empty path after offset")
-                cleaned = (geometry.clean_path(path)
-                           if params.postclean else path)
+                if params.postclean:
+                    try:
+                        cleaned = geometry.clean_path(path)
+                    except pathops.PathOpsError:
+                        # Dense intersections can defeat pathops simplify().
+                        # Keeping the already-offset, unsimplified path preserves
+                        # the requested weight; the TTF renderer uses nonzero
+                        # winding, so this is preferable to shrinking the offset.
+                        cleaned = path
+                else:
+                    cleaned = path
             except (pathops.PathOpsError, ValueError):
                 # Very dense outline intersections can make pathops simplify()
                 # fail at the full offset.  Treat this like a lost counter:
