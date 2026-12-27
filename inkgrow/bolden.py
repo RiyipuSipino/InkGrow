@@ -521,27 +521,38 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
             for e in (edge for c in contours for edge in c.edges):
                 e.off0 = e.base_off0 * scale
                 e.off1 = e.base_off1 * scale
-            new_contours = geometry.offset_contours(
-                contours, limit=max(params.max_offset_em * em, 1.0))
-            if params.vertical_align and not is_latin:
-                geometry.align_vertical_stems(contours, new_contours,
-                                              params, em=em)
-            if params.root_preserve and not is_latin:
-                geometry.preserve_thick_roots(contours, new_contours,
-                                              params, em=em)
-            if params.turn_tip_em > 0.0 and not is_latin:
-                geometry.shift_turn_tips(new_contours, params, em=em)
-            if tips:
-                apply_serif_tips(new_contours, tips, params, em=em)
-            if params.fold_tip_shift_em > 0.0 and not is_latin:
-                _shift_fold_tips(new_contours, params, em)
-            if params.entry_flare_em > 0.0:
-                _flare_entry_tips(new_contours, params, em)
-            path = geometry.contours_to_path(new_contours)
-            if path.bounds is None:
-                raise ValueError("empty path after offset")
-            cleaned = (geometry.clean_path(path)
-                       if params.postclean else path)
+            try:
+                new_contours = geometry.offset_contours(
+                    contours, limit=max(params.max_offset_em * em, 1.0))
+                if params.vertical_align and not is_latin:
+                    geometry.align_vertical_stems(contours, new_contours,
+                                                  params, em=em)
+                if params.root_preserve and not is_latin:
+                    geometry.preserve_thick_roots(contours, new_contours,
+                                                  params, em=em)
+                if params.turn_tip_em > 0.0 and not is_latin:
+                    geometry.shift_turn_tips(new_contours, params, em=em)
+                if tips:
+                    apply_serif_tips(new_contours, tips, params, em=em)
+                if params.fold_tip_shift_em > 0.0 and not is_latin:
+                    _shift_fold_tips(new_contours, params, em)
+                if params.entry_flare_em > 0.0:
+                    _flare_entry_tips(new_contours, params, em)
+                path = geometry.contours_to_path(new_contours)
+                if path.bounds is None:
+                    raise ValueError("empty path after offset")
+                cleaned = (geometry.clean_path(path)
+                           if params.postclean else path)
+            except (pathops.PathOpsError, ValueError):
+                # Very dense outline intersections can make pathops simplify()
+                # fail at the full offset.  Treat this like a lost counter:
+                # retry with a smaller offset before giving up on the glyph.
+                # Pathops failures can need a few more steps than a normal
+                # counter retry; this does not change the counter-loss budget.
+                if attempt > max(params.max_retries, 8):
+                    raise
+                scale *= params.retry_scale
+                continue
             holes = geometry.path_hole_count(cleaned)
             # A *new* counter (a narrow gap closing into a hole) is a normal
             # consequence of a heavier weight in dense glyphs.  Only the loss
