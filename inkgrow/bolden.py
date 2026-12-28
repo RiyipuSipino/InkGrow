@@ -137,7 +137,7 @@ class BoldParams:
     pie_root_diag_min_deg: float = 20.0
     pie_root_diag_max_deg: float = 80.0
     pie_root_min_len_em: float = 0.20
-    pie_root_other_len_em: float = 0.14
+    pie_root_other_len_em: float = 0.12
     pie_root_pair_em: float = 0.20
     na_extra: float = 0.0
     diag_tip_taper: bool = False
