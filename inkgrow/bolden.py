@@ -226,6 +226,27 @@ def _path_area(path):
     return abs(path.area)
 
 
+def _has_diagonal_fold(contours):
+    """True when a diagonal edge ends in a horizontal/vertical 撇折."""
+    for c in contours:
+        for e in c.edges:
+            t = e.tangent(0.5)
+            dx, dy = float(t[0]), float(t[1])
+            if dy > 0.0:
+                dx, dy = -dx, -dy
+            if dx >= 0.0 or abs(dx) <= 0.3 or abs(dy) <= 0.3:
+                continue
+            tip = e.end if e.end.pos[1] < e.start.pos[1] else e.start
+            other = (tip.incoming if tip.outgoing is e else tip.outgoing)
+            if other is None:
+                continue
+            tt = (other.tangent_start() if other.start is tip
+                  else other.tangent_end())
+            if abs(tt[0]) < 0.2 or abs(tt[1]) < 0.2:
+                return True
+    return False
+
+
 def _shift_fold_tips(contours, params, em):
     """Extend the small triangle at a top 横折 corner to the right."""
     dx = params.fold_tip_shift_em * em
@@ -446,7 +467,7 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
                     else:
                         e.off0 = max(0.0, min(params.max_offset,
                                               e.off0 + extra))
-        if params.diag_tip_taper:
+        if params.diag_tip_taper and not _has_diagonal_fold(contours):
             for c in contours:
                 for e in c.edges:
                     if not e.samples:

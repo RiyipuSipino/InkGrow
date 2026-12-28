@@ -450,6 +450,7 @@ def shift_turn_tips(contours, params, em=2048.0):
     """
     if getattr(params, "turn_tip_em", 0.0) <= 0.0:
         return
+    max_y = max((n.pos[1] for c in contours for n in c.nodes), default=0.0)
     for c in contours:
         for n in c.nodes:
             if n.incoming is None or n.outgoing is None:
@@ -467,8 +468,10 @@ def shift_turn_tips(contours, params, em=2048.0):
                 continue
             # A 撇 root can present the same short vertical triangle as a
             # 横折 tip.  A real turn tip is the apex of two diagonal serif
-            # edges pointing in opposite directions; a 撇/竖 junction has
-            # horizontal or vertical neighbours instead.
+            # edges pointing in opposite directions.  A vertical-pair apex
+            # is a stem-top serif; keep those away from the glyph top so a
+            # 撇 head is not shifted, but preserve middle vertical stems
+            # (东/车).
             o1 = p1n.incoming if p1n.outgoing is inc else p1n.outgoing
             o2 = p2n.outgoing if p2n.incoming is out else p2n.incoming
             if o1 is None or o2 is None:
@@ -477,12 +480,18 @@ def shift_turn_tips(contours, params, em=2048.0):
                    else o1.tangent_end())
             t2o = (o2.tangent_start() if o2.start is p2n
                    else o2.tangent_end())
-            if not (abs(t1o[0]) > 0.2 and abs(t1o[1]) > 0.2
-                    and abs(t2o[0]) > 0.2 and abs(t2o[1]) > 0.2):
-                continue
-            if (t1o[0] * t2o[0] >= 0.0
-                    or t1o[1] * t2o[1] >= 0.0):
-                continue
+            vertical_pair = (abs(t1o[0]) < 0.2 and abs(t1o[1]) > 0.8
+                             and abs(t2o[0]) < 0.2 and abs(t2o[1]) > 0.8)
+            if vertical_pair:
+                if n.pos[1] > max_y - 0.20 * em:
+                    continue
+            else:
+                if not (abs(t1o[0]) > 0.2 and abs(t1o[1]) > 0.2
+                        and abs(t2o[0]) > 0.2 and abs(t2o[1]) > 0.2):
+                    continue
+                if (t1o[0] * t2o[0] >= 0.0
+                        or t1o[1] * t2o[1] >= 0.0):
+                    continue
             if inc.length() > 0.25 * em or out.length() > 0.25 * em:
                 continue
             n.pos[0] = n.pos[0] + params.turn_tip_em * em
