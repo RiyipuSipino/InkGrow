@@ -121,7 +121,11 @@ def apply_serif_tips(new_contours, tips, params, em=2048.0):
             continue
         nodes, edges = _tip_group(c, n, serif)
         L = vert.length()
-        length = min(params.serif_tip_em * em, 0.5 * L)
+        dx = min(max(params.serif_tip_em * em,
+                     params.serif_tip_ratio * e_v), 1.5 * e_v)
+        # Match the vertical split depth to the horizontal extension;
+        # otherwise the tip joins the stem through a near-flat ledge.
+        length = min(max(params.serif_tip_em * em, dx), 0.5 * L)
         if L < 2.0 * length or length < 2.0:
             continue
         t = length / L if vert.start is n else 1.0 - length / L
@@ -135,8 +139,6 @@ def apply_serif_tips(new_contours, tips, params, em=2048.0):
         m.incoming = e1
         m.outgoing = e2
         vert.end.incoming = e2
-        dx = min(max(params.serif_tip_em * em,
-                     params.serif_tip_ratio * e_v), 1.5 * e_v)
         for nd in nodes:
             nd.pos = nd.pos + np.array([dx, 0.0])
         for e in edges:
