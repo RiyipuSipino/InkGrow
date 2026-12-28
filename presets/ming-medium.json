@@ -25,6 +25,7 @@
     "density_protect": 0.0,
     "frame_extra": 0.0,
     "bbox_extra": 0.0,
-    "inner_extra": 0.0
+    "inner_extra": 0.0,
+    "diag_tip_taper": true
   }
 }

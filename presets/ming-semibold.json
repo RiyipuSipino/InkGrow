@@ -35,6 +35,7 @@
     "outer_h_ratio": 0.0,
     "diag_extra": -12.0,
     "diag_len_ref_em": 0.55,
-    "na_extra": 0.0
+    "na_extra": 0.0,
+    "diag_tip_taper": true
   }
 }

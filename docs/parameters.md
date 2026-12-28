@@ -49,6 +49,8 @@ junction is not being corrected.
 | `na_extra` | 0 | Right-falling (捺) adjustment; 0 leaves it untouched. |
 | `serif_tip_em` | 0.01 | Minimum serif-tip size to restore. |
 | `serif_tip_ratio` | 0.5 | Fraction of the right serif tip to restore; 1.0 for Bold. |
+| `serif_tip_max_group_em` | 0.06 | Maximum length of the serif-tip triangle group; longer groups are stroke junctions, not serif tips. |
+| `diag_tip_taper` | true (Ming) | Set the free 撇 tip's side offsets to zero; Hei keeps it off. |
 | `turn_tip_em` | 0.012 | Right apex shift for short 橫折撇 triangle tips; 0 disables. |
 | `center_shift_ratio` | 0.4 | Redistribute each stroke pair's growth inward; outermost pair 30/70, center 50/50, total growth preserved. |
 

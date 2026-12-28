@@ -175,6 +175,9 @@ class BoldParams:
     # the tip also follows the vertical's growth, so ExtremeHeavy keeps the
     # triangle; Heavy (e≈25) still uses the 0.01 em floor.
     serif_tip_ratio: float = 0.5
+    # A true 橫折 serif is a short triangular group.  A long group is a
+    # diagonal-stroke junction (e.g. 农/衣 撇腹), not a serif tip.
+    serif_tip_max_group_em: float = 0.06
     serif_tip_taper: bool = False
     # measurement raster
     ppem: int = 512

@@ -18,6 +18,9 @@ BASE = {
     "root_preserve": True,
     "serif_tip_em": 0.01,
     "serif_tip_ratio": 0.5,
+    # Sharpen the free 撇 tip; the global width law otherwise keeps it blunt
+    # even at Medium.  Hei does not use the Ming diagonal taper.
+    "diag_tip_taper": True,
     "simple_no_gray": False,
     "gray_hband_mask": False,
     "middle_stem_policy": False,
@@ -96,6 +99,7 @@ HEI = {
     "na_extra": 0.0,
     "serif_tip_em": 0.0,
     "turn_tip_em": 0.0,
+    "diag_tip_taper": False,
 }
 
 MING_MEDIUM = {"params": BASE, "weight": 500, "style": "Medium",

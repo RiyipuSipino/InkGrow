@@ -98,6 +98,13 @@ def find_serif_tips(contours, raster, params, em=2048.0):
                     continue
             if _sector(raster, n.pos) <= 180.0:
                 continue
+            # A real 橫折 serif is a short triangular group.  When the
+            # following edges run along a long 撇/捺, this is a stroke
+            # junction, not a serif tip; moving it makes a 撇腹 bulge.
+            _nodes, group_edges = _tip_group(c, n, serif)
+            if (sum(e.length() for e in group_edges)
+                    > params.serif_tip_max_group_em * em):
+                continue
             tips.append((ci, ni, vertical is n.outgoing,
                          max(vertical.off0, vertical.off1)))
     return tips

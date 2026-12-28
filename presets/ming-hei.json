@@ -48,6 +48,7 @@
     "hei_h_strength": 1.0,
     "hei_h_k": 0.0,
     "hei_terminal_bold": 0.0,
-    "arm_bold": false
+    "arm_bold": false,
+    "diag_tip_taper": false
   }
 }
