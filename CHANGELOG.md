@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.0 — 2026-12-30
+
+Second public release.
+
+### Added
+
+- Inward stroke-center redistribution (`center_shift_ratio`, 0.4 in the Ming
+  presets): a paired stroke's growth is split toward the inside, 30/70 at the
+  outermost pair and 50/50 at the center, with total growth preserved.
+- Signed offsets, so Light weights can be built by shrinking; pathops cleanup
+  is retried at smaller offsets and weight is kept when simplification fails.
+- `vertical_align` and `vertical_uniform`: align a vertical stem's segments at
+  shared junctions and use one median offset along a slanted near-vertical
+  side.
+- `root_preserve`: conservative 撇-only root thickener; 捺 is untouched.
+- `turn_tip_em` and `diag_tip_taper`: sharpen the free 撇 tip while leaving
+  撇折 folds alone.
+- `serif_tip_max_group_em`: the tip group is snapshotted on the source outline
+  and the detected tip nodes are translated while the foot stays on the stem.
+- Hei/Sans mode is documented alongside Ming: uniform mechanical offset with
+  independent vertical/horizontal grey brakes (`preclean`/`postclean` optional,
+  hei default 0.015 em).
+
+### Fixed
+
+- Horizontal-turn (橫折) serif tips in 真-family and other glyphs with the same
+  component: restore the >180° ink-sector gate and reject long 撇腹 junctions;
+  the tip apex is no longer left behind, the stem is not split, and the bevel
+  and small lip ("burr") after bolding are gone.
+- Vertical stem steps on 东/车-style glyphs; false turn-tip shifts on 矢 middle
+  撇; false taper on 撇折 glyphs.
+- Dependency name in the README: `skia-pathops` (imported as `pathops`).
+
 ## 0.1.0 — 2026-12-13
 
 Initial public release.

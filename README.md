@@ -232,7 +232,7 @@ If you use InkGrow in academic work, cite the software and the paper draft:
   author = {InkGrow contributors},
   year   = {2026},
   url    = {https://github.com/RiyipuSipino/InkGrow},
-  note   = {Version 0.1.0}
+  note   = {Version 0.2.0}
 }
 ```
 

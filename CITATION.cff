@@ -4,8 +4,8 @@ title: "InkGrow: Ink-aware automatic bolding for Ming/Song and Hei/Sans typeface
 type: software
 authors:
   - name: "InkGrow contributors"
-version: 0.1.0
-date-released: "2026-12-13"
+version: 0.2.0
+date-released: "2026-12-30"
 license: MIT
 repository-code: "https://github.com/RiyipuSipino/InkGrow"
 url: "https://github.com/RiyipuSipino/InkGrow"
