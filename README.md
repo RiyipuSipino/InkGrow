@@ -148,6 +148,7 @@ backward compatibility but are not part of the public interface.
 | `diag_extra` | −12 | Left-falling taper at the tip, scaled by edge length |
 | `na_extra` | 0 | Right-falling adjustment (0 = untouched) |
 | `serif_tip_ratio` | 0.5 | How much of the right serif tip to restore (1.0 for Bold) |
+| `serif_tip_max_group_em` | 0.06 | Longest tip group (em); longer groups are stroke junctions, not serifs |
 
 All length parameters are in font units at a reference `upem=2048`; they are
 scaled automatically to the input font's `unitsPerEm`.

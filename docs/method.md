@@ -123,10 +123,20 @@ This is a **taper**, not a global thinning of all diagonals.
 
 ### 5.4 Serif tips
 
-The right serif of a 横折 is a small triangular tip.  When the right vertical
-grows, the tip is translated right by
-`min(serif_tip_em * em, serif_tip_ratio * e_v)`, capped at `1.5 e_v`.
-`serif_tip_ratio` is 0.5 for SemiBold and 1.0 for Bold.
+The right serif of a 横折 is a small triangular tip: a corner whose ink sector
+is over 180° and whose contiguous tip group is at most `serif_tip_max_group_em`
+(0.06 em) long.  The group is captured on the source outline; the offsetter
+may rotate the short serif edge, so it must not be recomputed after
+offsetting.  When the right vertical grows, the tip nodes are translated
+right by
+`min(max(serif_tip_em * em, serif_tip_ratio * e_v), 1.5 * e_v)`, but the
+group's foot node stays on the vertical.  The underside edge then becomes a
+shallow ledge from the moved tip into the stem.  (Moving the foot as well
+and splitting the vertical instead leaves a steep bevel plus a small lip at
+the join.)
+`serif_tip_ratio` is 0.5 for SemiBold and 1.0 for Bold.  The group-length
+limit keeps deep diagonal-stroke junctions (e.g. 农/衣 撇腹) from being
+treated as serifs.
 
 ### 5.5 Hei/Sans mode
 

@@ -172,6 +172,9 @@ class BoldParams:
     vertical_uniform: bool = False
     serif_tip_min_off: float = 5.0
     serif_tip_normal_x: float = 0.4
+    # A true 橫折 serif is a short triangular group.  A long group is a
+    # diagonal-stroke junction (e.g. 农/衣 撇腹), not a serif tip.
+    serif_tip_max_group_em: float = 0.06
     # the tip also follows the vertical's growth, so ExtremeHeavy keeps the
     # triangle; Heavy (e≈25) still uses the 0.01 em floor.
     serif_tip_ratio: float = 0.5
@@ -494,9 +497,9 @@ def bolden_glyph(name, glyph, glyphset, params: BoldParams) -> GlyphResult:
         if params.serif_tip_em > 0.0 and not is_latin:
             tips = find_serif_tips(contours, raster, params, em=em)
         if tips and params.serif_tip_taper:
-            for ci, ni, outgoing, e_v in tips:
-                c = contours[ci]
-                n = c.nodes[ni]
+            for tip in tips:
+                c = contours[tip.contour]
+                n = c.nodes[tip.node]
                 for e in (n.incoming, n.outgoing):
                     if e is None:
                         continue

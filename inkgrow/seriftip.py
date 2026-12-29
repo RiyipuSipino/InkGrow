@@ -1,18 +1,29 @@
 """Heavy-only 橫折 serif-tip extension (v2 fork).
 
 The serif's right tip is a small group of nodes/controls, not a single
-corner.  Translate the whole group to the right; split the vertical just
-below it so the vertical's side stays at its full offset.  No ink is
-removed from the vertical.
+corner.  Translate the tip group to the right and leave its foot node on the
+vertical, so the serif's underside becomes a shallow ledge into the stem.
+The vertical's own side and offset are left untouched.
 """
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
 
-from . import geometry
-
 MAX_TIP_EDGES = 4
+
+
+class SerifTip(NamedTuple):
+    """A detected 橫折 serif tip and the source-contour group it moves."""
+
+    contour: int
+    node: int
+    outgoing: bool
+    e_v: float
+    nodes: tuple[int, ...]
+    edges: tuple[int, ...]
 
 
 def _is_vertical(t):
@@ -96,54 +107,56 @@ def find_serif_tips(contours, raster, params, em=2048.0):
                 nrm = c.outward(vt)
                 if nrm[0] < params.serif_tip_normal_x:
                     continue
-            if _sector(raster, n.pos) <= 200.0:
+            if _sector(raster, n.pos) <= 180.0:
                 continue
-            tips.append((ci, ni, vertical is n.outgoing,
-                         max(vertical.off0, vertical.off1)))
+            # A real serif foot is a short triangular group.  The sector
+            # test alone also accepts deep junctions (sector near 360), and
+            # moving those makes a 撇腹 / junction bulge; require a short
+            # group as well.
+            nodes, group_edges = _tip_group(c, n, serif)
+            if (sum(e.length() for e in group_edges)
+                    > params.serif_tip_max_group_em * em):
+                continue
+            # Snapshot the group while the serif edge still has its source
+            # direction.  After offsetting, the short serif edge can rotate
+            # toward vertical (its two ends receive different offsets), which
+            # would make _tip_group stop at the foot and leave the apex behind.
+            tips.append(SerifTip(
+                ci, ni, vertical is n.outgoing,
+                max(vertical.off0, vertical.off1),
+                tuple(c.nodes.index(nd) for nd in nodes),
+                tuple(c.edges.index(e) for e in group_edges)))
     return tips
 
 
-def _rebuild_nodes(contour):
-    contour.nodes = [contour.edges[0].start] + [e.end for e in contour.edges[:-1]]
-
-
 def apply_serif_tips(new_contours, tips, params, em=2048.0):
+    # Resolve the stored source-contour indices against the offset contours;
+    # offset_contours preserves node/edge order.
+    specs = []
+    for tip in tips:
+        c = new_contours[tip.contour]
+        n = c.nodes[tip.node]
+        specs.append((c, n, tip.outgoing, tip.e_v,
+                      [c.nodes[i] for i in tip.nodes],
+                      [c.edges[i] for i in tip.edges]))
     made = 0
-    for ci, ni, outgoing, e_v in tips:
-        c = new_contours[ci]
-        n = c.nodes[ni]
+    for c, n, outgoing, e_v, nodes, edges in specs:
         vert = n.outgoing if outgoing else n.incoming
-        serif = n.incoming if outgoing else n.outgoing
-        if vert is None or serif is None or vert.ctrl is not None:
+        if vert is None or vert.ctrl is not None:
             continue
         if not (_is_vertical(vert.tangent_start())
                 or _is_horizontal(vert.tangent_start())):
             continue
-        nodes, edges = _tip_group(c, n, serif)
-        L = vert.length()
         dx = min(max(params.serif_tip_em * em,
                      params.serif_tip_ratio * e_v), 1.5 * e_v)
-        # Match the vertical split depth to the horizontal extension;
-        # otherwise the tip joins the stem through a near-flat ledge.
-        length = min(max(params.serif_tip_em * em, dx), 0.5 * L)
-        if L < 2.0 * length or length < 2.0:
-            continue
-        t = length / L if vert.start is n else 1.0 - length / L
-        m = geometry.Node(vert.start.pos + (vert.end.pos - vert.start.pos) * t)
-        m.corner = False
-        e1 = geometry.Edge(vert.start, None, m)
-        e2 = geometry.Edge(m, None, vert.end)
-        idx = c.edges.index(vert)
-        c.edges[idx:idx + 1] = [e1, e2]
-        vert.start.outgoing = e1
-        m.incoming = e1
-        m.outgoing = e2
-        vert.end.incoming = e2
-        for nd in nodes:
+        # Move the tip nodes but leave the foot node n on the stem.  The
+        # underside edge then runs from the moved serif down to the stem's
+        # own edge, as the reference Bold does; moving the foot too and
+        # splitting the stem instead leaves a steep bevel and a small lip.
+        for nd in nodes[1:]:
             nd.pos = nd.pos + np.array([dx, 0.0])
         for e in edges:
             if e.ctrl is not None:
                 e.ctrl = e.ctrl + np.array([dx, 0.0])
-        _rebuild_nodes(c)
         made += 1
     return made
