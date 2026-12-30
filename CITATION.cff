@@ -4,7 +4,7 @@ title: "InkGrow: Ink-aware automatic bolding for Ming/Song and Hei/Sans typeface
 type: software
 authors:
   - name: "InkGrow contributors"
-version: 0.2.0
+version: 0.2.1
 date-released: "2026-12-30"
 license: MIT
 repository-code: "https://github.com/RiyipuSipino/InkGrow"
@@ -19,8 +19,9 @@ keywords:
   - Sans
   - auto-bolding
 abstract: >-
-  InkGrow grows a static Ming/Song or Hei/Sans Regular weight into a heavier
-  weight by moving the outline outward according to local ink width.  Ming
-  mode uses width-gated growth and structural controls; Hei mode uses a
-  uniform mechanical offset with independent vertical/horizontal grey.  It
-  preserves counters, advances and layout.
+  InkGrow grows a static Ming/Song or Hei/Sans Regular weight into other
+  weights by moving the outline along its outward (or inward, for Light)
+  normal.  Ming/Song uses width-gated growth and structural controls;
+  Hei/Sans is an independent family with a uniform mechanical offset and
+  independent vertical/horizontal grey brakes.  It preserves counters,
+  advances and layout.

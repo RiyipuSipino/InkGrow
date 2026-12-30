@@ -24,6 +24,9 @@ def main():
     ap.add_argument("chars", help="UTF-8 text file with the test characters")
     ap.add_argument("-o", "--out", default="out/eval")
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--presets", nargs="+",
+                    default=["ming-light", "ming-medium", "ming-semibold",
+                             "ming-bold"])
     args = ap.parse_args()
 
     text = "".join(dict.fromkeys(Path(args.chars).read_text(encoding="utf-8")))
@@ -33,7 +36,7 @@ def main():
     subset_font(args.font, reg, text)
     reg_font = TTFont(reg)
     print(f"chars={len(chars)}")
-    for name in ("base", "heavy", "extreme"):
+    for name in args.presets:
         p = PRESETS[name]
         out = os.path.join(args.out, name + ".ttf")
         st = build_bold(reg, out, BoldParams(**p["params"]),

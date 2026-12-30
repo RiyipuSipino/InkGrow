@@ -138,9 +138,10 @@ the join.)
 limit keeps deep diagonal-stroke junctions (e.g. 农/衣 撇腹) from being
 treated as serifs.
 
-### 5.5 Hei/Sans mode
+### 5.5 Hei/Sans family
 
-The current Hei model is a **uniform mechanical offset**:
+The Hei/Sans family is independent of the Ming/Song width law and uses a
+**uniform mechanical offset**:
 
 ```
 e = hei_uniform_em * em
@@ -155,8 +156,7 @@ The uniform push follows the standard FreeType `FT_Outline_Embolden` semantics
 [5]; pathops is used only for the boolean cleanup.  We do not claim a new
 emboldening operator.  For a source with overlapping contours and mixed hole
 winding (Source Han Sans VF is one), `preclean=True` unions the contours first;
-LINE Seed, whose contours are already merged, needs no change.  The remaining
-parameters are a matrix for manual selection (external `HeiUniform-Matrix`).
+LINE Seed, whose contours are already merged, needs no change.
 
 ## 6. Assembly
 

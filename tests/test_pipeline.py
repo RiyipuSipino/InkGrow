@@ -5,7 +5,11 @@ from fontTools.ttLib import TTFont
 
 from inkgrow import BoldParams, build_bold
 from inkgrow import preview
-from inkgrow.presets import EXTREME, HEAVY
+from inkgrow.presets import PRESETS
+
+
+def _params(name):
+    return BoldParams(**PRESETS[name]["params"])
 
 
 def _holes(font, name):
@@ -17,7 +21,7 @@ def _holes(font, name):
 
 def test_thin_stroke_stays(synthetic_font, tmp_path):
     out = tmp_path / "thin.ttf"
-    params = BoldParams(**HEAVY)
+    params = _params("ming-semibold")
     stats = build_bold(synthetic_font, out, params, jobs=1, rename=False)
     assert stats.errors == 0
     src = TTFont(synthetic_font)
@@ -30,7 +34,7 @@ def test_thin_stroke_stays(synthetic_font, tmp_path):
 
 def test_counter_and_advance_preserved(synthetic_font, tmp_path):
     out = tmp_path / "ring.ttf"
-    params = BoldParams(**EXTREME)
+    params = _params("ming-bold")
     stats = build_bold(synthetic_font, out, params, jobs=1, rename=False)
     assert stats.errors == 0
     assert stats.hole_changes == 0
@@ -46,7 +50,7 @@ def test_counter_and_advance_preserved(synthetic_font, tmp_path):
 
 def test_advance_widths_unchanged(synthetic_font, tmp_path):
     out = tmp_path / "adv.ttf"
-    build_bold(synthetic_font, out, BoldParams(**HEAVY), jobs=1, rename=False)
+    build_bold(synthetic_font, out, _params("ming-semibold"), jobs=1, rename=False)
     src = TTFont(synthetic_font)
     dst = TTFont(out)
     for name in src.getGlyphOrder():
@@ -54,6 +58,16 @@ def test_advance_widths_unchanged(synthetic_font, tmp_path):
 
 
 def test_json_preset_shape():
-    assert HEAVY["strength"] > 1.0
-    assert EXTREME["strength"] > HEAVY["strength"]
-    json.dumps(HEAVY)  # serialisable
+    semibold = PRESETS["ming-semibold"]["params"]
+    bold = PRESETS["ming-bold"]["params"]
+    assert semibold["strength"] > 1.0
+    assert bold["strength"] > semibold["strength"]
+    json.dumps(semibold)  # serialisable
+
+
+def test_public_presets_have_two_equal_families():
+    for family in ("ming", "hei"):
+        for weight in ("light", "medium", "semibold", "bold"):
+            assert f"{family}-{weight}" in PRESETS
+    for old in ("base", "heavy", "extreme", "hei"):
+        assert old not in PRESETS

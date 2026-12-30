@@ -133,19 +133,19 @@ def cmd_inspect(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="inkgrow",
-        description="Ink-aware auto-bolding for static Ming/Song typefaces")
+        description="Ink-aware auto-bolding for static Ming/Song and Hei/Sans typefaces")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--config", default=None,
                         help="JSON with params/weight; overrides --preset")
-    common.add_argument("--preset", default="heavy",
+    common.add_argument("--preset", default="ming-semibold",
                         choices=sorted(PRESETS))
     common.add_argument("--set", action="append", metavar="KEY=VALUE",
                         help="override one parameter; repeatable")
     common.add_argument("--weight", type=int, default=None)
     common.add_argument("--rename", action="store_true",
-                        help="rename to a Bold/Heavy style")
+                        help="rename to the preset's style")
     common.add_argument("--no-rename", action="store_true",
                         help="keep the source names")
 

@@ -1,8 +1,9 @@
-"""Built-in parameter presets for general Ming/Song typefaces."""
+"""Built-in parameter presets for Ming/Song and Hei/Sans typefaces."""
 
 from __future__ import annotations
 
-BASE = {
+# Ming/Song: width-gated growth with frame, diagonal and serif controls.
+MING_BASE = {
     "k": 65.0,
     "strength": 0.55,
     "max_offset": 50.0,
@@ -31,8 +32,15 @@ BASE = {
     "inner_extra": 0.0,
 }
 
-HEAVY = {
-    **BASE,
+MING_LIGHT_PARAMS = {
+    **MING_BASE,
+    "strength": -0.55,
+}
+
+MING_MEDIUM_PARAMS = dict(MING_BASE)
+
+MING_SEMIBOLD_PARAMS = {
+    **MING_BASE,
     "strength": 1.1,
     "gray_protect": 0.75,
     "gray_lo": 0.52,
@@ -51,26 +59,25 @@ HEAVY = {
     "serif_tip_ratio": 0.5,
 }
 
-EXTREME = {
-    **HEAVY,
+MING_BOLD_PARAMS = {
+    **MING_SEMIBOLD_PARAMS,
     "strength": 1.5,
     "serif_tip_ratio": 1.0,
 }
 
-# Sans/Hei: horizontal strokes are structural.  They receive the same frame
-# extra as verticals, have their own grey brake (not the vertical width gate),
-# and are not subjected to the Ming 撇 taper.
-HEI = {
-    **HEAVY,
+# Hei/Sans: an independent family using a uniform mechanical offset.  The
+# width law (k/strength) is not used; vertical and horizontal strokes have
+# separate grey brakes.
+HEI_BASE = {
+    **MING_SEMIBOLD_PARAMS,
     "hei_mode": True,
     "preclean": True,
     "vertical_align": False,
     "vertical_uniform": False,
     "center_shift_ratio": 0.4,
     "root_preserve": False,
-    # Uniform mechanical offset; no width-proportional growth.  The Ming
-    # grey/clearance experience is borrowed, but not its width law.
-    "hei_uniform_em": 0.015,
+    "hei_uniform_em": 0.0,
+    "hei_target_em": 0.0,
     "k": 0.0,
     "strength": 0.0,
     "max_offset": 250.0,
@@ -102,20 +109,60 @@ HEI = {
     "diag_tip_taper": False,
 }
 
-MING_MEDIUM = {"params": BASE, "weight": 500, "style": "Medium",
-               "rename": True}
-MING_SEMIBOLD = {"params": HEAVY, "weight": 600, "style": "SemiBold",
-                 "rename": True}
-MING_BOLD = {"params": EXTREME, "weight": 700, "style": "Bold",
-             "rename": True}
+HEI_LIGHT_PARAMS = {
+    **HEI_BASE,
+    "hei_uniform_em": -0.015,
+    # Keep thin strokes at a minimum width so shrinking does not merge
+    # counters (蜂/酸/蠱 in the 300-character Source Han Sans check).
+    "hei_target_em": 0.034,
+}
+
+HEI_MEDIUM_PARAMS = {
+    **HEI_BASE,
+    "hei_uniform_em": 0.001,
+}
+
+HEI_SEMIBOLD_PARAMS = {
+    **HEI_BASE,
+    "hei_uniform_em": 0.004,
+}
+
+HEI_BOLD_PARAMS = {
+    **HEI_BASE,
+    "hei_uniform_em": 0.007,
+}
 
 PRESETS = {
-    # Public InkGrow Ming names.  The old keys are compatibility aliases.
-    "medium": MING_MEDIUM,
-    "semibold": MING_SEMIBOLD,
-    "bold": MING_BOLD,
-    "hei": {"params": HEI, "weight": 900, "style": "Hei", "rename": True},
-    "base": MING_MEDIUM,
-    "heavy": MING_SEMIBOLD,
-    "extreme": MING_BOLD,
+    "ming-light": {
+        "params": MING_LIGHT_PARAMS, "weight": 300, "style": "Light",
+        "rename": True,
+    },
+    "ming-medium": {
+        "params": MING_MEDIUM_PARAMS, "weight": 500, "style": "Medium",
+        "rename": True,
+    },
+    "ming-semibold": {
+        "params": MING_SEMIBOLD_PARAMS, "weight": 600, "style": "SemiBold",
+        "rename": True,
+    },
+    "ming-bold": {
+        "params": MING_BOLD_PARAMS, "weight": 700, "style": "Bold",
+        "rename": True,
+    },
+    "hei-light": {
+        "params": HEI_LIGHT_PARAMS, "weight": 300, "style": "Light",
+        "rename": True,
+    },
+    "hei-medium": {
+        "params": HEI_MEDIUM_PARAMS, "weight": 500, "style": "Medium",
+        "rename": True,
+    },
+    "hei-semibold": {
+        "params": HEI_SEMIBOLD_PARAMS, "weight": 600, "style": "SemiBold",
+        "rename": True,
+    },
+    "hei-bold": {
+        "params": HEI_BOLD_PARAMS, "weight": 700, "style": "Bold",
+        "rename": True,
+    },
 }

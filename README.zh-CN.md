@@ -14,26 +14,37 @@ pip install -e ".[dev]"
 
 ```bash
 # 全字型，SemiBold（weight 600）
-inkgrow build Input-Regular.ttf -o Output-SemiBold.ttf --preset semibold --jobs 2
+inkgrow build Input-Regular.ttf -o Output-SemiBold.ttf --preset ming-semibold --jobs 2
 
 # 只做幾個字，附對照圖
-inkgrow chars Input-Regular.ttf --chars 永東國酬愛 --preset semibold \
+inkgrow chars Input-Regular.ttf --chars 永東國酬愛 --preset ming-semibold \
     -o out/test.ttf --render out/test.png
 
 # 只看數據
-inkgrow inspect Input-Regular.ttf --chars 永東國 --preset semibold
+inkgrow inspect Input-Regular.ttf --chars 永東國 --preset ming-semibold
 ```
 
-## 四個 preset
+## 兩個字族、各四個字重
 
-| preset | strength / offset | 字重 | 用途 |
+Ming/Song 與 Hei/Sans 是獨立的字族；每個字族都有 Light / Medium / SemiBold / Bold。
+
+### Ming/Song
+
+| preset | strength | 字重 | 用途 |
 |---|---:|---:|---|
-| `medium` | 0.55 | **500** | Medium，接近原始 BoldAuto |
-| `semibold` | 1.10 | **600** | SemiBold（明體） |
-| `bold` | 1.50 | **700** | Bold，尖角補滿（明體） |
-| `hei` | 0.015 em | 900 | 黑體：固定量雙向機械加粗 + 縱/橫獨立灰檢 |
+| `ming-light` | −0.55 | **300** | Light；向內收縮 |
+| `ming-medium` | 0.55 | **500** | Medium |
+| `ming-semibold` | 1.10 | **600** | SemiBold（預設） |
+| `ming-bold` | 1.50 | **700** | Bold，尖角補滿 |
 
-舊的 `base` / `heavy` / `extreme` 只作為別名，分別指向 `medium` / `semibold` / `bold`，不是舊專案的 Heavy/Extreme。
+### Hei/Sans
+
+| preset | `hei_uniform_em` | 字重 | 用途 |
+|---|---:|---:|---|
+| `hei-light` | −0.015 + 0.034 em 最小寬度 | **300** | Light；保護細筆 |
+| `hei-medium` | 0.001 | **500** | Medium |
+| `hei-semibold` | 0.004 | **600** | SemiBold |
+| `hei-bold` | 0.007 | **700** | Bold |
 
 任何參數可用 `--set key=value` 覆寫，或使用 `--config presets/ming-semibold.json`。
 
@@ -50,6 +61,7 @@ inkgrow inspect Input-Regular.ttf --chars 永東國 --preset semibold
 
 | 版本 | 墨量 / Regular | 字懷遺失 | advance 不一致 | 錯誤 |
 |---|---:|---:|---:|---:|
+| Light | 0.9356 | 0 | 0 | 0 |
 | Medium | 1.1574 | 0 | 0 | 0 |
 | SemiBold | 1.3264 | 0 | 0 | 0 |
 | Bold | 1.4269 | 0 | 0 | 0 |

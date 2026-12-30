@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fontTools.ttLib import TTFont
 
 from inkgrow import BoldParams, build_bold, preview
-from inkgrow.presets import EXTREME, HEAVY
+from inkgrow.presets import PRESETS
 from tests.synthetic import build_synthetic
 
 
@@ -23,7 +23,8 @@ def holes(font, name):
 def main():
     src = build_synthetic(os.path.join(tempfile.gettempdir(), "inkgrow-syn.ttf"))
     out = os.path.join(tempfile.gettempdir(), "inkgrow-syn-bold.ttf")
-    st = build_bold(src, out, BoldParams(**HEAVY), jobs=1, rename=False)
+    st = build_bold(src, out, BoldParams(**PRESETS["ming-semibold"]["params"]),
+                    jobs=1, rename=False)
     assert st.errors == 0, st.error_samples
     assert st.hole_changes == 0
     a, b = TTFont(src), TTFont(out)

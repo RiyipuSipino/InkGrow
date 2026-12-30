@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.1 — 2026-12-30
+
+Patch release; Hei/Sans is now a full, independent family.
+
+### Added
+
+- Hei/Sans weight family: `hei-light`, `hei-medium`, `hei-semibold` and
+  `hei-bold`, each with a JSON config under `presets/hei-*.json`.
+- Ming/Song weight family: `ming-light` (inward offsets, strength −0.55),
+  `ming-medium`, `ming-semibold` and `ming-bold`.
+- Hei Light protects thin strokes with a minimum target width while applying
+  the inward uniform offset.
+- `examples/evaluate.py --presets` now accepts any preset names.
+
+### Changed
+
+- Presets are namespaced by family: `ming-*` and `hei-*`.  The single-weight
+  `hei` preset and the development-only preset aliases have been removed.
+- The default CLI preset is `ming-semibold`.
+- Documentation treats Ming/Song and Hei/Sans as two equal families.
+
 ## 0.2.0 — 2026-12-30
 
 Second public release.

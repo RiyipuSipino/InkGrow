@@ -1,20 +1,33 @@
-# Hei mode and variable-font limitation
+# Hei/Sans family and variable-font limitation
 
-## 1. Hei model
+## 1. Hei/Sans model
 
-Hei is a **uniform mechanical offset**, not the Ming width law:
+Hei/Sans is an independent family, not a weight of Ming/Song.  It uses a
+**uniform mechanical offset**, not the Ming/Song width law:
 
 ```text
-e = hei_uniform_em * em      (default 0.015)
+e = hei_uniform_em * em      (per preset)
 ```
 
-- Every sample moves outward by the same amount; `k` and `strength` are unused.
+- Every sample moves outward (or inward, for `hei-light`) by the same amount;
+  `k` and `strength` are unused.
 - Vertical and horizontal strokes have independent boundary grey brakes.
 - `clearance`, `gray_floor` and `clearance_gray_skip` limit over-ink and
   protect counters.
 - No frame, diagonal-taper, serif-tip or parallel-stem exceptions.
 - `preclean=True` runs a pathops union of overlapping source contours and
   normalizes winding before offsetting.
+
+| Preset | `hei_uniform_em` | `hei_target_em` | Weight |
+|---|---:|---:|---:|
+| `hei-light` | −0.015 | 0.034 | 300 |
+| `hei-medium` | 0.001 | 0 | 500 |
+| `hei-semibold` | 0.004 | 0 | 600 |
+| `hei-bold` | 0.007 | 0 | 700 |
+
+`hei_target_em` is a minimum stroke width: in `hei-light`, thin strokes are
+kept at that width while the rest of the outline moves inward, so shrinking
+does not merge counters.
 
 ## 2. Source Han Sans VF vs LINE Seed
 
@@ -28,16 +41,18 @@ Contour audit:
 Source Han Sans is **not globally reversed**; its holes have mixed winding and
 it contains overlapping contours.  LINE Seed is already merged and consistent.
 
-300-character results:
+300-character results with the release presets:
 
-| Test | Ink / Regular | Counter loss | Advance |
+| Preset | Ink / Regular | Counter loss | Advance |
 |---|---:|---:|---:|
-| Source Han Hei, no preclean | 1.5478 | 0 | 0 |
-| Source Han Hei + preclean | **1.6893** | **0** | **0** |
-| LINE Seed Hei (284/300 chars present) | 1.3906 | 0 | 0 |
+| `hei-light` | 0.9417 | 0 | 0 |
+| `hei-medium` | 1.2236 | 0 | 0 |
+| `hei-semibold` | 1.3246 | 0 | 0 |
+| `hei-bold` | 1.4325 | 0 | 0 |
 
-The preclean fixes the thin short internal strokes that the red circles
-marked; LINE Seed, being already merged, behaves cleanly without a pre-union.
+The `preclean` pass fixes the thin short internal strokes that overlapping
+contours otherwise leave behind; LINE Seed, being already merged, behaves
+cleanly without a pre-union.
 
 ## 3. Why short internal strokes still cannot be made equal
 
@@ -146,4 +161,5 @@ workflow).  That is outside InkGrow's current outline-offset operation.
   first.  A variable font with merged contours is no different here: the
   obstruction is `gvar`, not unmerged strokes.
 - Unmerged contours (static or variable) are handled by `preclean`.
-- Hei is experimental; Ming remains the release-quality path.
+- Ming/Song and Hei/Sans are both release families with Light, Medium,
+  SemiBold and Bold presets.

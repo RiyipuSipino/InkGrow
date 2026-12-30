@@ -8,7 +8,9 @@
   complex/rare characters, traditional/simplified pairs and numerals.  The
   list and categories are in `docs/figures/manual300.png` and the evaluation
   CSV.
-- **Versions:** `medium` (strength 0.55, weight 500), `semibold` (1.10, weight 600), `bold` (1.50, weight 700).
+- **Versions:** `ming-light` (strength −0.55, weight 300), `ming-medium`
+  (0.55, weight 500), `ming-semibold` (1.10, weight 600), `ming-bold`
+  (1.50, weight 700).
 - **Metrics:**
   - mean ink ratio: raster ink area after / before, at 256 ppem;
   - counter loss: glyphs where the number of holes decreases;
@@ -19,9 +21,10 @@
 
 | Version | Mean ink / Regular | Counter loss | Advance mismatch | Errors | Time (300 glyphs) |
 |---|---:|---:|---:|---:|---:|
-| `medium` | 1.1574 | 0 | 0 | 0 | 18.6 s |
-| `semibold` | **1.3264** | **0** | **0** | **0** | 19.6 s |
-| `bold` | **1.4269** | **0** | **0** | **0** | 21.5 s |
+| `ming-light` | 0.9356 | 0 | 0 | 0 | — |
+| `ming-medium` | 1.1574 | 0 | 0 | 0 | 18.6 s |
+| `ming-semibold` | **1.3264** | **0** | **0** | **0** | 19.6 s |
+| `ming-bold` | **1.4269** | **0** | **0** | **0** | 21.5 s |
 
 The ink ratio is monotonic in strength.  No counter or advance regression was
 observed across the 300 characters.
@@ -29,7 +32,7 @@ observed across the 300 characters.
 ## 3. Manual proof
 
 `docs/figures/manual300.png` is a 300-character proof rendered from the
-`semibold` output.  It is intended as an acceptance sheet: a human checks the
+`ming-semibold` output.  It is intended as an acceptance sheet: a human checks the
 counters, the frame/inside contrast, the 撇 tails, the 捺 bodies and the
 right serif tips before a release.
 
@@ -50,9 +53,10 @@ counter counts:
 ## 5. Reproduce
 
 ```bash
-inkgrow build Input-Regular.ttf -o out/eval_medium.ttf --preset medium --jobs 2
-inkgrow build Input-Regular.ttf -o out/eval_semibold.ttf --preset semibold --jobs 2
-inkgrow build Input-Regular.ttf -o out/eval_bold.ttf --preset bold --jobs 2
+inkgrow build Input-Regular.ttf -o out/eval_light.ttf --preset ming-light --jobs 2
+inkgrow build Input-Regular.ttf -o out/eval_medium.ttf --preset ming-medium --jobs 2
+inkgrow build Input-Regular.ttf -o out/eval_semibold.ttf --preset ming-semibold --jobs 2
+inkgrow build Input-Regular.ttf -o out/eval_bold.ttf --preset ming-bold --jobs 2
 ```
 
 Then run the metric script in `examples/evaluate.py` (or use
@@ -69,12 +73,21 @@ Then run the metric script in `examples/evaluate.py` (or use
 
 ## 7. Hei/Sans evaluation and variable fonts
 
-The Hei/Sans experiment uses a uniform mechanical offset with independent
-vertical/horizontal grey and a `preclean` union for overlapping contours.
-Source Han Sans VF (instantiated at `wght=400`, 300 chars) reaches 1.6893×
-after preclean with 0 counter loss; LINE Seed TW (284/300 present) reaches
-1.3906× with 0 counter loss.  The contour audit and preclean rationale are in
-`docs/HEI.md`.
+Hei/Sans is an independent family.  It uses a uniform mechanical offset with
+independent vertical/horizontal grey and a `preclean` union for overlapping
+contours.
+
+300-character Source Han Sans results with the release presets:
+
+| Preset | Mean ink / Regular | Counter loss | Advance mismatch | Errors |
+|---|---:|---:|---:|---:|
+| `hei-light` | 0.9417 | 0 | 0 | 0 |
+| `hei-medium` | 1.2236 | 0 | 0 | 0 |
+| `hei-semibold` | 1.3246 | 0 | 0 | 0 |
+| `hei-bold` | 1.4325 | 0 | 0 | 0 |
+
+The offsets and target-width settings are in README §3 and `docs/parameters.md`.
+The contour audit and preclean rationale are in `docs/HEI.md`.
 
 **Two separate limitations:**
 

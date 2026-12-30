@@ -173,8 +173,6 @@ CHANGELOG.md              版本紀錄
 
 ## 12. 建議的下一步
 
-1. 先發 **v0.1.0**，只承諾 `base/heavy/extreme` 三個 preset；
-2. 用 300 字 proof 作為 release gate；
-3. 收集 3–5 個不同 Ming/Song 字型的回饋；
-4. 再發 **v0.2.0**，加入多字型評估與參數建議；
-5. 論文投出前，把評估擴到多字型、加入設計師主觀評分。
+1. 以 300 字 proof 作為 release gate；
+2. 收集 3–5 個不同 Ming/Song 與 Hei/Sans 字型的回饋；
+3. 論文投出前，把評估擴到多字型、加入設計師主觀評分。

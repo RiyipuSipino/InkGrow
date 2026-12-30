@@ -8,11 +8,11 @@ thin hairlines do not, counters are protected, and a set of structural controls
 keeps frames, junctions, left-falling (撇) and right-falling (捺) strokes from
 collapsing at heavy weights.
 
-Two modes are included:
+Two independent typeface families are included:
 
 - **Ming/Song**: width-gated growth plus frame, 撇/捺 and serif controls.
-- **Hei/Sans**: uniform mechanical offset with independent vertical/horizontal
-  grey brakes; optional `preclean`/`postclean` contour union control.
+- **Hei/Sans**: its own uniform mechanical offset model with independent
+  vertical/horizontal grey brakes and contour-union control.
 
 - Python 3.10+
 - Input: static TrueType (`.ttf`, quadratic `glyf`), any `unitsPerEm`
@@ -39,62 +39,71 @@ Dependencies: `fonttools`, `numpy`, `scipy`, `skia-pathops` (imported as `pathop
 
 ```bash
 # Full font, SemiBold preset (weight 600)
-inkgrow build Input-Regular.ttf -o Output-SemiBold.ttf --preset semibold --jobs 2
+inkgrow build Input-Regular.ttf -o Output-SemiBold.ttf --preset ming-semibold --jobs 2
 
 # A small subset, with a proof sheet
-inkgrow chars Input-Regular.ttf --chars 永東國酬愛 --preset semibold \
+inkgrow chars Input-Regular.ttf --chars 永東國酬愛 --preset ming-semibold \
     -o out/test.ttf --render out/test.png
 
 # Measurements only, no font written
-inkgrow inspect Input-Regular.ttf --chars 永東國 --preset semibold
+inkgrow inspect Input-Regular.ttf --chars 永東國 --preset ming-semibold
 ```
 
 The same commands are available as a module:
 
 ```bash
-python -m inkgrow build Input-Regular.ttf -o Output-SemiBold.ttf --preset semibold
+python -m inkgrow build Input-Regular.ttf -o Output-SemiBold.ttf --preset ming-semibold
 ```
 
 ## 3. Presets
 
-| Preset | Strength / offset | Target weight | Character |
+Ming/Song and Hei/Sans are independent families.  Each has the same four
+weights, and all presets in a family share that family's geometric model.
+
+### Ming/Song
+
+| Preset | Weight | Character |
+|---|---:|---|
+| `ming-light` | 300 | Light; inward offsets (`strength = -0.55`) |
+| `ming-medium` | 500 | Medium |
+| `ming-semibold` | 600 | SemiBold; the default preset |
+| `ming-bold` | 700 | Bold; full serif-tip restoration |
+
+### Hei/Sans
+
+| Preset | Uniform offset | Target weight | Character |
 |---|---:|---:|---|
-| `medium` | 0.55 | **500** | Medium; close to the original BoldAuto engine |
-| `semibold` | 1.10 | **600** | SemiBold; frame/diagonal/root controls on |
-| `bold` | 1.50 | **700** | Bold; full serif-tip restoration |
-| `hei` | 0.015 em | 900 | Hei/Sans: uniform mechanical offset, vertical/horizontal grey |
+| `hei-light` | −0.015 em + 0.034 em minimum width | 300 | Light; inward offset, thin strokes protected |
+| `hei-medium` | 0.001 em | 500 | Medium |
+| `hei-semibold` | 0.004 em | 600 | SemiBold |
+| `hei-bold` | 0.007 em | 700 | Bold |
 
-The old keys `base`, `heavy`, `extreme` remain as compatibility aliases for
-`medium`, `semibold`, `bold`.  They are not the old Heavy/Extreme designs.
-
-All Ming presets share the same geometric core.  `--set key=value` overrides a
-single parameter without editing files:
+`--set key=value` overrides a single parameter without editing files:
 
 ```bash
-inkgrow build Input.ttf -o Out.ttf --preset semibold --set outer_ratio=0.10
+inkgrow build Input.ttf -o Out.ttf --preset ming-semibold --set outer_ratio=0.10
 ```
 
-### Hei/Sans mode
+### Hei/Sans family
 
-`--preset hei` uses a **uniform mechanical offset** in both directions, not
-Ming's width-proportional growth.  It borrows only the vertical/horizontal
-boundary grey and clearance experience from Ming.
+Hei/Sans is an independent family, not a Ming/Song weight.  `--preset hei-bold`
+(and `hei-light`, `hei-medium`, `hei-semibold`) uses a **uniform mechanical
+offset** in both directions.
 
-- `hei_uniform_em = 0.015`, `max_offset = 250`;
-- `preclean = true`: Source Han Sans VF has overlapping contours and mixed
-  hole winding; pathops unions them before offsetting;
+- `hei_uniform_em`: per-preset offset (see the table above); `hei_target_em` is
+  the minimum stroke width that protects thin strokes in `hei-light`;
+- `preclean = true`: Source Han Sans VF has overlapping contours and mixed hole
+  winding; pathops unions them before offsetting;
 - `postclean = true`: a final pathops union after offsetting; set
   `--set postclean=false` together with `--set preclean=false` to skip both
   merges (still not a guarantee of point-compatible masters);
 - `clearance_ratio = 0.45`, `clearance_gray_skip = 0.60`;
 - independent vertical/horizontal grey (`gray_protect`, `gray_h_protect`);
-- `gray_floor = 0.75`, no frame/terminal/stem exceptions in the baseline;
-- `k` and `strength` do not drive Hei (the width law is not used).
+- `gray_floor = 0.75`, no frame/terminal/stem exceptions in the presets;
+- `k` and `strength` do not drive Hei.
 
 The uniform push follows the standard FreeType `FT_Outline_Embolden`
-semantics; pathops is used only for cleanup.  Other parameter choices are
-exposed as matrices in the external test output
-`InkGrow-Test-Output/HeiUniform-Matrix`.
+semantics; pathops is used only for cleanup.
 
 A JSON config can be used instead of a preset:
 
@@ -103,6 +112,9 @@ inkgrow build Input.ttf -o Out.ttf --config presets/ming-semibold.json
 ```
 
 ## 4. How it works (short version)
+
+The Ming/Song family works as follows; Hei/Sans uses its own uniform-offset
+model described above.
 
 1. **Measure the ink at every outline sample** with a boundary-local tangent
    disc / distance transform.  The measured length is the local stroke width.
@@ -114,7 +126,7 @@ inkgrow build Input.ttf -o Out.ttf --config presets/ming-semibold.json
 4. **Keep one side continuous.**  When a side is split by a crossing, its
    offsets are blended toward a robust chain value so the stem does not acquire
    a waist.
-5. **Apply structural controls** (all optional, all geometric):
+5. **Apply Ming/Song structural controls** (all optional, all geometric):
    - width gate for thick stems (`gray_max_ink`);
    - parallel-stem boost (林/麻-like pairs, no glyph names);
    - exterior-frame boost (vertical frame only, proportional to frame width);
@@ -129,10 +141,10 @@ repository.
 ## 5. Core parameters
 
 These are the stable, documented parameters.  The full list is in
-[`docs/parameters.md`](docs/parameters.md); experimental fields are kept for
-backward compatibility but are not part of the public interface.
+[`docs/parameters.md`](docs/parameters.md); fields not used by the public
+presets are experimental.
 
-| Key | Default (SemiBold) | Meaning |
+| Key | Default (ming-semibold) | Meaning |
 |---|---:|---|
 | `k` | 65 | Dead zone in font units at 2048 upem; thinner strokes do not grow |
 | `strength` | 1.1 | Growth factor on the excess half-width |
@@ -183,9 +195,19 @@ traditional/simplified pairs and numerals was used for manual review.
 | Version | Mean ink / Regular | Counter loss |
 |---|---:|---:|
 | Regular | 1.000 | — |
+| Light | 0.9356 | 0 |
 | Medium | 1.1574 | 0 |
 | SemiBold | 1.3264 | 0 |
 | Bold | 1.4269 | 0 |
+
+Hei/Sans on the 300-character Source Han Sans check:
+
+| Preset | Mean ink / Regular | Counter loss |
+|---|---:|---:|
+| `hei-light` | 0.9417 | 0 |
+| `hei-medium` | 1.2236 | 0 |
+| `hei-semibold` | 1.3246 | 0 |
+| `hei-bold` | 1.4325 | 0 |
 
 The exact numbers, commands and the manual-review sheet are in
 [`docs/evaluation.md`](docs/evaluation.md).
@@ -201,7 +223,7 @@ inkgrow/            core package
   seriftip.py       horizontal/vertical serif tips
   font.py           font assembly, upem scaling, naming
   cli.py            command line interface
-presets/            medium/semibold/bold/hei JSON
+presets/            ming-* and hei-* JSON configs
 docs/               parameters, method, evaluation, open-source guide
 tests/              synthetic-font unit tests (no external font needed)
 ```
@@ -232,7 +254,7 @@ If you use InkGrow in academic work, cite the software and the paper draft:
   author = {InkGrow contributors},
   year   = {2026},
   url    = {https://github.com/RiyipuSipino/InkGrow},
-  note   = {Version 0.2.0}
+  note   = {Version 0.2.1}
 }
 ```
 

@@ -43,7 +43,7 @@ Please include:
 | Field | Example |
 |---|---|
 | Input font | `MyMing-Regular.ttf`, OFL 1.1, upem 1000 |
-| Command | `inkgrow build ... --preset heavy --set outer_ratio=0.12` |
+| Command | `inkgrow build ... --preset ming-semibold --set outer_ratio=0.12` |
 | Character | 丸, 規 |
 | Expected | 撇尾收細、撇根保留 |
 | Actual | 撇根被削細 |

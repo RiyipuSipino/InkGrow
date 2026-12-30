@@ -13,7 +13,7 @@ body:
     id: command
     attributes:
       label: Command / parameters
-      placeholder: "inkgrow build ... --preset heavy --set outer_ratio=0.12"
+      placeholder: "inkgrow build ... --preset ming-semibold --set outer_ratio=0.12"
     validations:
       required: true
   - type: input
